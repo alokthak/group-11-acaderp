@@ -1,0 +1,18 @@
+# group-11
+/acaderp
+/a.out
+/build/
+/output/
+/tmp/
+/group-11.zip
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+*.gch
+*.pch
+*.dSYM/
+.DS_Store
