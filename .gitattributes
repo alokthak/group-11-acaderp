@@ -1,0 +1,11 @@
+# group-11
+* text=auto
+*.cpp text eol=lf
+*.h text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.in text
+*.out text
+tests/smoke/crlf.in -text whitespace=cr-at-eol

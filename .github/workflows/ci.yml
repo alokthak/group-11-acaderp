@@ -1,0 +1,30 @@
+# group-11
+name: Framework checks
+
+on:
+  push:
+    branches: [main, 'setup/**', 'feat/**', 'fix/**', 'test/**', 'bonus/**']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Linux build and source checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check tracked source conventions
+        run: python3 tools/check_repository.py
+      - name: Test the compliance guard
+        run: python3 -m unittest discover -s tests/tooling -v
+      - name: Build and run active tests
+        run: ./run_tests.sh
+      - name: Check that the build leaves tracked files unchanged
+        run: git diff --exit-code

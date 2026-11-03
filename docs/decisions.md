@@ -1,0 +1,42 @@
+<!-- group-11 -->
+# Assumptions and decisions
+
+Explicit assignment requirements and instructor clarifications take precedence.
+Record final policies here and mirror them into README's Assumptions section.
+Do not silently turn a pending question into implemented behavior.
+
+## Agreed framework choices
+
+| ID | Choice | Reason / impact |
+| --- | --- | --- |
+| D01 | C++17, namespace acaderp, .h headers, standard library only | Clean Linux portability and common contracts |
+| D02 | Registrar owns catalogue/students; attempts store IDs | Clear ownership and no dangling course ownership |
+| D03 | One Student counting-attempt query | Consistent GPA, credit, eligibility and graduation rules |
+| D04 | Integer hundredths and checked integer arithmetic | Exact half-up GPA and threshold behavior |
+| D05 | Eligibility returns E2-E7 decisions, E1 throws | Shared REGISTER/ELIGIBLE precedence without exception-driven query control |
+| D06 | Services return data; command layer formats | Exact stdout and independent domain testing |
+| D07 | Contract-only domain declarations at G0 | Stable interfaces without implementing Arjun's later tasks |
+| D08 | Shell shebang first, group comment immediately after | Required direct script execution; instructor confirmation still pending |
+| D09 | Initial comment detection permits leading whitespace before # | Natural token-separated input; document as an assumption |
+| D10 | Terminated thesis has no invented letter grade | Closed failure for repeats; no GPA/credits before conversion |
+| D11 | Official sample waits outside active suite until G3 | Honest green early checks without skipping active failures |
+| D12 | No remote push/merge during initial local implementation | Review the source-only framework before publishing |
+| D13 | Term factory/comparison implemented at G0 | Unblocks both branches; syntax allows four-digit years 0000-9999 and sessions 1-3 |
+
+## Resolve before the dependent feature is implemented
+
+| Question | Owner / deadline | Required action |
+| --- | --- | --- |
+| Whether shebang then group comment satisfies literal initial-comment rule | Alok / before release | Ask course staff; retain a directly runnable runner |
+| Exact counting-attempt chronology when submitted terms are out of order | Both / before Student implementation | Choose justified policy if unspecified; test it |
+| Thesis GRADE routing across failed prior thesis registrations | Both / before Phase 2 | Preserve explicit lifecycle/term rules; clarify ambiguities |
+| Whether R5 can use any qualifying thesis vs selected historical counting thesis | Both / before G3 | Apply counting-attempt rule; clarify remaining multi-thesis ambiguity |
+| PROGRAM omitted/duplicate keys, repeated command, numeric ranges | Alok / before parser/Registrar completion | Distinguish explicit syntax rules from reasonable policy |
+| Simultaneous invalid symbol/state/type/entity conditions outside stated precedence | Both / before grading implementation | Record error order; do not override explicit E1-E7 order |
+| Repeating the same course/term after an immediate final failure | Both / before eligibility | Preserve term lookup semantics; clarify if unspecified |
+| Transcript format/order | Alok / before G3 | Document deterministic output and tests in README |
+| Overflow bounds and performance workload | Alok / before G3/G4 | Checked integer operations and honest measurement plan |
+| Course AI/disclosure policy, repo access, portal timezone | Both / early, before release | Verify official course instructions |
+
+No instructor confirmation is claimed in this log. Add dated evidence/references
+when a question is answered; update affected tests and interfaces deliberately.
