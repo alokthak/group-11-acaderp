@@ -23,6 +23,19 @@ Do not silently turn a pending question into implemented behavior.
 | D12 | No remote push/merge during initial local implementation | Review the source-only framework before publishing |
 | D13 | Term factory/comparison implemented at G0 | Unblocks both branches; syntax allows four-digit years 0000-9999 and sessions 1-3 |
 
+## Domain-model policies (proposed in feat/domain-model; Alok to review)
+
+| ID | Policy | Tests |
+| --- | --- | --- |
+| D14 | Counting attempt = final attempt with the latest term; equal terms resolve to the later registration. Pending/I/active thesis never displace an earlier result. | DomainModel testCountingAttempt |
+| D15 | Grade-type check runs before lifecycle checks (e.g. CONVERT with S on a FINAL thesis gives E_GRADE_TYPE, not E_GRADE_FINAL). Unknown symbol (E_GRADE_SYMBOL) precedes both. | testCourses, testThesisRecord |
+| D16 | I may be recorded once on a pending attempt; a second I gives E_GRADE_FINAL. | testRegularAttempt |
+| D17 | CONVERT on a non-thesis course gives E_GRADE_TYPE. FINAL thesis rejects GRADE/CONVERT with E_GRADE_FINAL; TERMINATED with E_THESIS_TERMINATED; REGISTERED/AT_RISK conversion with E_THESIS_TRANSITION. | testThesisRecord |
+| D18 | Thesis progress term may equal the registration term (official sample line 20); later progress terms must strictly increase (E_THESIS_TRANSITION). | testThesisRecord |
+| D19 | Course constructors reject invalid definitions with E_COURSE_DEF: credits 1-24 (0-24 for SU), MANDATORY_SU only for SU. | testCourses |
+| D20 | A converted thesis letter earns credits only if it passes (D or better); R5's minimum grade is a separate check. | testCourses |
+| D21 | Attempt::gradeHistory holds regular/SU submissions; thesis progress history lives only in ThesisRecord. | testThesisAttempt |
+
 ## Resolve before the dependent feature is implemented
 
 | Question | Owner / deadline | Required action |
