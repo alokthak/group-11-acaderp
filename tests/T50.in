@@ -1,0 +1,11 @@
+# Parser errors keep physical line numbering and do not terminate the loop.
+BOGUS
+
+GRADE R1 CS4 2025-4 A
+  # Comments can be indented.
+COURSE CS4 THESIS 8oops CORE
+COURSE CS4 THESIS 8 CORE PRE=CS3,
+PROGRAM unknown=10
+PROGRAM total=10 total=20
+STUDENT R1 Asha Rao
+GPA R1 trailing

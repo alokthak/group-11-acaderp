@@ -8,22 +8,15 @@ C++17 Academic Records & Graduation Audit System.
 | Alok Kumar Thakur | Initial framework, command pipeline, Registrar and academic audits |
 | Arjun Kapoor | Domain model, thesis lifecycle, course materials and eligibility |
 
-## Current status: Phase 0 framework
+## Current status: Phase 1 command processing
 
-This is a compilable framework, **not the finished ERP**. Domain classes and
-services have shared declarations, with their implementations assigned to later
-branches. The exception hierarchy, defaults, validated Term value type, parser scaffold and
-outer command/error boundaries are present.
+The shared framework and Arjun's domain model are merged. The command-processing
+branch adds typed parsing for all eleven commands. The loop counts physical
+lines and reports recoverable syntax errors as `ERROR <line> E_PARSE`.
 
-Empty input, blank lines and comment lines are accepted. Any substantive command
-currently reaches an explicit unimplemented boundary: stdout is `FATAL`, stderr
-explains the framework limitation, and the process exits with status 2. This is
-deliberate development behavior, not the final command contract. Phase 1 replaces
-the parser boundary; Phase 2 adds real command execution.
-
-The technical G0 checks can pass locally, but **G0 is not complete until Arjun
-reviews the interfaces and the framework PR is merged**. His GitHub identity and
-review assignment are pending. No teammate identity is fabricated in this repo.
+Valid commands currently reach the explicit Registrar boundary (`FATAL`, exit
+2). Phase 2 connects parsed commands to the Registrar and formats their results.
+See `docs/status.md` for the review and integration status.
 
 ## Build and checks
 
@@ -61,7 +54,7 @@ docs/acceptance/        Official sample, activated in tests/ at G3
 docs/design.md          Architecture and actual interface contracts
 docs/decisions.md       Assumptions and unresolved questions
 docs/team-workflow.md   Owners, branches, gates and review procedure
-docs/status.md          Shared handoff and remaining G0 work
+docs/status.md          Shared handoff and current gate status
 tools/                 Source-only guard and optional local hook installer
 .github/workflows/     Linux build/test checks; no binary uploads
 ```

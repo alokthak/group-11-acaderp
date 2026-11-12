@@ -4,8 +4,8 @@
 Read README.md, docs/design.md, docs/team-workflow.md, docs/decisions.md and
 docs/status.md before edits. CLAUDE.md points to these same contracts.
 
-- Current scope is Phase 0 on setup/project-framework. Do not implement later
-  features or start parallel phases before their gate passes.
+- Use docs/status.md for the current phase and handoff. Keep changes within the
+  active branch's scope.
 - Follow the owning branch/file boundaries in the workflow. Agree public API
   changes with the teammate before dependent implementation.
 - Do not spawn/delegate to other agents unless the user explicitly asks.
@@ -23,6 +23,6 @@ docs/status.md before edits. CLAUDE.md points to these same contracts.
   weaken fixtures, hide failures or claim final functionality from smoke tests.
 - Preserve the official sample outside the active suite until G3, then promote
   it unchanged. Add active fixtures only for completed behavior.
-- Never publish/merge automatically during local framework preparation. Teammate
-  approval is pending. Report what changed, checks, gaps and decisions clearly.
+- Follow the PR workflow for teammate review and merging. Report what changed,
+  checks, gaps and decisions clearly.
 - Human authors must understand and review generated code; follow course policy.

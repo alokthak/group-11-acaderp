@@ -9,8 +9,10 @@ HEADERS := $(wildcard src/*.h)
 CONTRACT_TEST := build/framework_contracts
 DOMAIN_TEST := build/domain_model
 DOMAIN_OBJECTS := $(addprefix build/grp_11_,Term.o Grade.o Course.o ThesisRecord.o Attempt.o Student.o)
+PARSER_TEST := build/command_parser
+PARSER_OBJECTS := $(addprefix build/grp_11_,CommandParser.o Grade.o Term.o)
 
-.PHONY: all clean test framework-check headers-check domain-check
+.PHONY: all clean test framework-check headers-check domain-check parser-check
 
 all: acaderp
 
@@ -38,13 +40,19 @@ $(DOMAIN_TEST): tests/unit/grp_11_DomainModel.cpp $(HEADERS) $(DOMAIN_OBJECTS) |
 domain-check: $(DOMAIN_TEST)
 	./$(DOMAIN_TEST)
 
-framework-check: headers-check $(CONTRACT_TEST) domain-check
+$(PARSER_TEST): tests/unit/grp_11_CommandParserTest.cpp $(HEADERS) $(PARSER_OBJECTS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< $(PARSER_OBJECTS) -o $@
+
+parser-check: $(PARSER_TEST)
+	./$(PARSER_TEST)
+
+framework-check: headers-check $(CONTRACT_TEST) domain-check parser-check
 	./$(CONTRACT_TEST)
 
 test:
 	./run_tests.sh
 
 clean:
-	$(RM) $(OBJECTS) $(OBJECTS:.o=.d) $(CONTRACT_TEST) $(DOMAIN_TEST) acaderp
+	$(RM) $(OBJECTS) $(OBJECTS:.o=.d) $(CONTRACT_TEST) $(DOMAIN_TEST) $(PARSER_TEST) acaderp
 
 -include $(OBJECTS:.o=.d)
