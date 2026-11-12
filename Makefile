@@ -7,8 +7,10 @@ SOURCES := $(wildcard src/*.cpp)
 OBJECTS := $(patsubst src/%.cpp,build/%.o,$(SOURCES))
 HEADERS := $(wildcard src/*.h)
 CONTRACT_TEST := build/framework_contracts
+DOMAIN_TEST := build/domain_model
+DOMAIN_OBJECTS := $(addprefix build/grp_11_,Term.o Grade.o Course.o ThesisRecord.o Attempt.o Student.o)
 
-.PHONY: all clean test framework-check headers-check
+.PHONY: all clean test framework-check headers-check domain-check
 
 all: acaderp
 
@@ -30,13 +32,19 @@ headers-check:
 		$(CXX) $(CPPFLAGS) $(CXXFLAGS) -x c++ -fsyntax-only - || exit 1; \
 	done
 
-framework-check: headers-check $(CONTRACT_TEST)
+$(DOMAIN_TEST): tests/unit/grp_11_DomainModel.cpp $(HEADERS) $(DOMAIN_OBJECTS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< $(DOMAIN_OBJECTS) -o $@
+
+domain-check: $(DOMAIN_TEST)
+	./$(DOMAIN_TEST)
+
+framework-check: headers-check $(CONTRACT_TEST) domain-check
 	./$(CONTRACT_TEST)
 
 test:
 	./run_tests.sh
 
 clean:
-	$(RM) $(OBJECTS) $(OBJECTS:.o=.d) $(CONTRACT_TEST) acaderp
+	$(RM) $(OBJECTS) $(OBJECTS:.o=.d) $(CONTRACT_TEST) $(DOMAIN_TEST) acaderp
 
 -include $(OBJECTS:.o=.d)
