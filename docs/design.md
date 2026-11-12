@@ -1,17 +1,15 @@
 <!-- group-11 -->
 # Shared architecture and interface contract
 
-Status: proposed G0 baseline; Arjun's human review is pending. Declarations are
-real compile-checked contracts, not claims that feature implementations exist.
+Status: reviewed G0 baseline with the domain model integrated. See docs/status.md
+for the current phase.
 
 ## Boundaries
 
 1. CommandParser accepts one line and returns `optional<Command>`. Ignored input
-   gives nullopt; Phase 1 syntax failures throw ParseException. It does not mutate
-   records or write output. Phase 0 deliberately throws logic_error for any
-   substantive line, exposing unfinished work via the outer FATAL guard.
-   Term is implemented at G0 as a small shared value type so Arjun can construct
-   and test attempts without waiting for Phase 1 parser implementation.
+   gives nullopt and syntax failures throw ParseException. It has no record or
+   output dependencies. The main loop currently reports valid commands through
+   its explicit FATAL guard until the Registrar execution path is implemented.
 2. Command is a variant of eleven typed command structures. Entity IDs and grade
    symbols stay strings until their owning validation stage; Term has a separate
    validated factory. Do not move entity/state checks into token parsing and

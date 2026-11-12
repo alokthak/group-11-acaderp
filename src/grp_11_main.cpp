@@ -19,7 +19,7 @@ void runCommandLoop(std::istream& input, std::ostream& output,
         try {
             const auto command = parser.parse(line);
             if (command.has_value()) {
-                throw std::logic_error("Phase 0 framework: command dispatch is not implemented");
+                throw std::logic_error("Command parsed successfully, but Registrar execution is pending");
             }
         } catch (acaderp::ErpException& error) {
             output << "ERROR " << lineNumber << ' ' << error.code() << '\n';

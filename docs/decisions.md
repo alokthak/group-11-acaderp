@@ -36,6 +36,14 @@ Do not silently turn a pending question into implemented behavior.
 | D20 | A converted thesis letter earns credits only if it passes (D or better); R5's minimum grade is a separate check. | testCourses |
 | D21 | Attempt::gradeHistory holds regular/SU submissions; thesis progress history lives only in ThesisRecord. | testThesisAttempt |
 
+## Command processing policies
+
+| ID | Policy |
+| --- | --- |
+| D22 | PROGRAM accepts a nonempty subset of known keys. Omitted keys retain defaults. Duplicate keys, malformed values, and non-letter thesis minima are syntax errors. Applying options, enforcing value ranges, and deciding whether repeated PROGRAM commands are allowed belong to Registrar. |
+| D23 | PROGRAM GPA tokens require one or two whole digits and two decimal places, including 10.00. Integral tokens accept an optional sign and must fit the shared signed 64-bit integer type. Numeric course credit bounds belong to course validation. |
+| D24 | COURSE permits one PRE and one ANTI clause in either order. Each requires a nonempty comma-separated list. Explicit PRE minima must be known grade symbols. Catalogue existence, self-reference and type-specific minimum rules are checked after parsing. |
+
 ## Resolve before the dependent feature is implemented
 
 | Question | Owner / deadline | Required action |
@@ -44,7 +52,7 @@ Do not silently turn a pending question into implemented behavior.
 | Exact counting-attempt chronology when submitted terms are out of order | Both / before Student implementation | Choose justified policy if unspecified; test it |
 | Thesis GRADE routing across failed prior thesis registrations | Both / before Phase 2 | Preserve explicit lifecycle/term rules; clarify ambiguities |
 | Whether R5 can use any qualifying thesis vs selected historical counting thesis | Both / before G3 | Apply counting-attempt rule; clarify remaining multi-thesis ambiguity |
-| PROGRAM omitted/duplicate keys, repeated command, numeric ranges | Alok / before parser/Registrar completion | Distinguish explicit syntax rules from reasonable policy |
+| Repeated PROGRAM commands and semantic value ranges | Alok / before Registrar completion | Apply the documented parser syntax and choose state/range validation |
 | Simultaneous invalid symbol/state/type/entity conditions outside stated precedence | Both / before grading implementation | Record error order; do not override explicit E1-E7 order |
 | Repeating the same course/term after an immediate final failure | Both / before eligibility | Preserve term lookup semantics; clarify if unspecified |
 | Transcript format/order | Alok / before G3 | Document deterministic output and tests in README |

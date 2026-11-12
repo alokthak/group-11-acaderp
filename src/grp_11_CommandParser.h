@@ -10,7 +10,7 @@ namespace acaderp {
 
 class CommandParser {
 public:
-    // Ignored line => nullopt; malformed syntax => ParseException (Phase 1).
+    // Ignored line => nullopt; malformed syntax => ParseException.
     std::optional<Command> parse(std::string_view line) const;
 };
 
