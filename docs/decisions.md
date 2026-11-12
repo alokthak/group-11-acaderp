@@ -31,7 +31,7 @@ Do not silently turn a pending question into implemented behavior.
 | D15 | Grade-type check runs before lifecycle checks (e.g. CONVERT with S on a FINAL thesis gives E_GRADE_TYPE, not E_GRADE_FINAL). Unknown symbol (E_GRADE_SYMBOL) precedes both. | testCourses, testThesisRecord |
 | D16 | I may be recorded once on a pending attempt; a second I gives E_GRADE_FINAL. | testRegularAttempt |
 | D17 | CONVERT on a non-thesis course gives E_GRADE_TYPE. FINAL thesis rejects GRADE/CONVERT with E_GRADE_FINAL; TERMINATED with E_THESIS_TERMINATED; REGISTERED/AT_RISK conversion with E_THESIS_TRANSITION. | testThesisRecord |
-| D18 | Thesis progress term may equal the registration term (official sample line 20); later progress terms must strictly increase (E_THESIS_TRANSITION). | testThesisRecord |
+| D18 | Thesis progress term may equal the registration term (official sample line 20); a second progress grade for an already-graded term gives E_GRADE_FINAL (checked before chronology); an ungraded term earlier than the latest progress, or before registration, gives E_THESIS_TRANSITION. | testThesisRecord |
 | D19 | Course constructors reject invalid definitions with E_COURSE_DEF: credits 1-24 (0-24 for SU), MANDATORY_SU only for SU. | testCourses |
 | D20 | A converted thesis letter earns credits only if it passes (D or better); R5's minimum grade is a separate check. | testCourses |
 | D21 | Attempt::gradeHistory holds regular/SU submissions; thesis progress history lives only in ThesisRecord. | testThesisAttempt |

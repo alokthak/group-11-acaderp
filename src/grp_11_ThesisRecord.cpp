@@ -43,6 +43,14 @@ void ThesisRecord::submitProgress(const Term& term, const Grade& grade) {
         throw GradeTypeMismatchException("Thesis progress grade must be S or X");
     }
     requireOpen(state_);
+    // A term that already has a progress grade is final for that term; this is
+    // checked before chronology so a repeat is E_GRADE_FINAL, not a transition error.
+    for (const auto& entry : progress_) {
+        if (entry.term == term) {
+            throw GradeAlreadyFinalException("Thesis progress already recorded for " +
+                                             term.toString());
+        }
+    }
     if (term < startTerm_) {
         throw InvalidThesisTransitionException("Progress term precedes thesis registration");
     }

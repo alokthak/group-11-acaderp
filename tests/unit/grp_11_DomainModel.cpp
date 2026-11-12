@@ -147,7 +147,11 @@ void testThesisRecord() {
     thesis.submitProgress(t("2025-1"), g("S")); // Registration term itself is allowed.
     require(thesis.state() == ThesisState::InProgress, "S -> IN_PROGRESS");
     requireThrows<GradeException>([&] { thesis.submitProgress(t("2025-1"), g("S")); },
-                                  "E_THESIS_TRANSITION", "repeated term");
+                                  "E_GRADE_FINAL", "repeated term already graded");
+    requireThrows<GradeException>([&] { thesis.submitProgress(t("2025-1"), g("X")); },
+                                  "E_GRADE_FINAL", "repeated term with a different symbol");
+    require(thesis.state() == ThesisState::InProgress && thesis.progressHistory().size() == 1,
+            "rejected repeat leaves state unchanged");
     thesis.submitProgress(t("2025-2"), g("X"));
     require(thesis.state() == ThesisState::AtRisk, "X -> AT_RISK");
     requireThrows<GradeException>([&] { thesis.convert(g("A")); }, "E_THESIS_TRANSITION",
@@ -168,6 +172,14 @@ void testThesisRecord() {
                                   "E_GRADE_FINAL", "FINAL rejects progress");
     requireThrows<GradeException>([&] { thesis.convert(g("B")); }, "E_GRADE_FINAL",
                                   "FINAL rejects re-conversion");
+
+    // A skipped earlier term has no grade, so it is a chronology error, not a repeat.
+    ThesisRecord gap(t("2025-1"));
+    gap.submitProgress(t("2025-3"), g("S"));
+    requireThrows<GradeException>([&] { gap.submitProgress(t("2025-2"), g("S")); },
+                                  "E_THESIS_TRANSITION", "ungraded earlier term");
+    require(gap.state() == ThesisState::InProgress && gap.progressHistory().size() == 1,
+            "rejected out-of-order term leaves state unchanged");
 
     ThesisRecord doomed(t("2025-1"));
     doomed.submitProgress(t("2025-1"), g("X"));
