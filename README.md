@@ -8,15 +8,13 @@ C++17 Academic Records & Graduation Audit System.
 | Alok Kumar Thakur | Initial framework, command pipeline, Registrar and academic audits |
 | Arjun Kapoor | Domain model, thesis lifecycle, course materials and eligibility |
 
-## Current status: Phase 1 command processing
+## Current status: Phase 2 Registrar and GPA
 
-The shared framework and Arjun's domain model are merged. The command-processing
-branch adds typed parsing for all eleven commands. The loop counts physical
-lines and reports recoverable syntax errors as `ERROR <line> E_PARSE`.
-
-Valid commands currently reach the explicit Registrar boundary (`FATAL`, exit
-2). Phase 2 connects parsed commands to the Registrar and formats their results.
-See `docs/status.md` for the review and integration status.
+The CLI executes PROGRAM, COURSE, STUDENT, REGISTER, GRADE, CONVERT, GPA and AVG.
+REGISTER currently checks student and course existence (E1). Phase 3 adds
+E2–E7 and implements ELIGIBLE, GRAD and TRANSCRIPT. Those three commands
+currently reach the explicit FATAL guard. See `docs/status.md` for integration
+and review status.
 
 ## Build and checks
 
@@ -98,9 +96,17 @@ their separate chat histories are not shared project requirements.
    thesis interpretations before implementing them.
 5. Term accepts any four-digit year, including 0000, since the supplied syntax
    specifies YYYY without a minimum year. Sessions must be 1, 2 or 3.
-6. Counting-attempt order, repeat chronology, PROGRAM edge cases, transcript
-   details and simultaneous-error precedence need decisions before their owning
-   features are implemented. No hidden implementation policy is claimed here.
+6. Before the first successful COURSE, repeated PROGRAM commands update only the
+   supplied keys. Credit settings are nonnegative integers and GPA thresholds
+   range from 0.00 to 10.00 with two decimal places. A rejected PROGRAM keeps
+   the previous settings.
+7. An explicit SU prerequisite minimum must be S. An explicit minimum for a
+   regular or thesis prerequisite must be a letter grade.
+8. GRADE and CONVERT check the student, course, grade symbol, and grade type
+   before applying the attempt and lifecycle rules. Thesis progress is routed to
+   the latest attempt that started by the progress term. CONVERT targets the
+   latest attempt by start term. Ties use the most recent registration.
+9. Registration repeat policy and transcript format will be finalized in Phase 3.
 
 The decision log is `docs/decisions.md`. Mirror all final resolved assumptions
 here so the submission README is self-contained. Explicit specification rules and

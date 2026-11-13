@@ -40,9 +40,17 @@ Do not silently turn a pending question into implemented behavior.
 
 | ID | Policy |
 | --- | --- |
-| D22 | PROGRAM accepts a nonempty subset of known keys. Omitted keys retain defaults. Duplicate keys, malformed values, and non-letter thesis minima are syntax errors. Applying options, enforcing value ranges, and deciding whether repeated PROGRAM commands are allowed belong to Registrar. |
+| D22 | PROGRAM accepts a nonempty subset of known keys. Omitted keys retain their current values, initially the defaults. Duplicate keys, malformed values, and non-letter thesis minima are syntax errors. |
 | D23 | PROGRAM GPA tokens require one or two whole digits and two decimal places, including 10.00. Integral tokens accept an optional sign and must fit the shared signed 64-bit integer type. Numeric course credit bounds belong to course validation. |
 | D24 | COURSE permits one PRE and one ANTI clause in either order. Each requires a nonempty comma-separated list. Explicit PRE minima must be known grade symbols. Catalogue existence, self-reference and type-specific minimum rules are checked after parsing. |
+
+## Registrar policies
+
+| ID | Policy |
+| --- | --- |
+| D25 | PROGRAM can update settings until the first successful COURSE. It accepts nonnegative credit settings and GPA thresholds from 0.00 to 10.00. The previous settings survive a rejected update. |
+| D26 | GRADE and CONVERT validate student, course, grade symbol and grade type before registration and lifecycle checks. GRADE routes thesis progress to the latest attempt started by the supplied term. CONVERT uses the latest thesis attempt by start term. Later registrations win ties. |
+| D27 | Explicit PRE minimum is S for an SU prerequisite and a letter for regular/thesis prerequisites. Omissions are resolved during eligibility using the specified defaults. |
 
 ## Resolve before the dependent feature is implemented
 
@@ -50,10 +58,7 @@ Do not silently turn a pending question into implemented behavior.
 | --- | --- | --- |
 | Whether shebang then group comment satisfies literal initial-comment rule | Alok / before release | Ask course staff; retain a directly runnable runner |
 | Exact counting-attempt chronology when submitted terms are out of order | Both / before Student implementation | Choose justified policy if unspecified; test it |
-| Thesis GRADE routing across failed prior thesis registrations | Both / before Phase 2 | Preserve explicit lifecycle/term rules; clarify ambiguities |
 | Whether R5 can use any qualifying thesis vs selected historical counting thesis | Both / before G3 | Apply counting-attempt rule; clarify remaining multi-thesis ambiguity |
-| Repeated PROGRAM commands and semantic value ranges | Alok / before Registrar completion | Apply the documented parser syntax and choose state/range validation |
-| Simultaneous invalid symbol/state/type/entity conditions outside stated precedence | Both / before grading implementation | Record error order; do not override explicit E1-E7 order |
 | Repeating the same course/term after an immediate final failure | Both / before eligibility | Preserve term lookup semantics; clarify if unspecified |
 | Transcript format/order | Alok / before G3 | Document deterministic output and tests in README |
 | Overflow bounds and performance workload | Alok / before G3/G4 | Checked integer operations and honest measurement plan |
