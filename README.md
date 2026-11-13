@@ -109,6 +109,15 @@ their separate chat histories are not shared project requirements.
 10. Graduation rule R5 succeeds if any counting thesis attempt has a final
     letter at or above the configured minimum. Passing a thesis for credit
     and meeting R5 are evaluated independently.
+11. Anti-requisites are directional (E5). If A lists B as an anti-requisite,
+    passing B blocks A. Passing A blocks B only if B also lists A.
+12. The E6 credit limit counts every registration in the requested term,
+    regardless of its grade. A thesis contributes credits only in its start term.
+13. After a student uses their one improvement for a course, another improvement
+    of a passing grade fails E2. A failed counting attempt can still qualify
+    for a regular retake if the remaining checks pass.
+14. A prerequisite must have a passing counting grade that meets its minimum
+    (E4). For example, a failing E grade does not satisfy an explicit E minimum.
 
 ## Transcript format
 

@@ -55,6 +55,15 @@ Do not silently turn a pending question into implemented behavior.
 | D29 | Graduation R5 examines counting attempts and succeeds if any counting thesis has a final letter at or above the minimum. Credit and GPA rules remain independent. |
 | D30 | TRANSCRIPT is a one-line list of all attempts, ordered by term and course code, with registration order breaking ties. The README defines the exact format. |
 
+## Eligibility policies
+
+| ID | Policy |
+| --- | --- |
+| D31 | Anti-requisites are directional. E5 checks the list of the requested course. The reverse direction requires a separate declaration. |
+| D32 | E6 counts the credits of every existing registration in the requested term regardless of grade, plus the requested course. A thesis contributes only in its start term. |
+| D33 | A second improvement of a passing course fails E2. A failed counting attempt can still qualify for a regular retake subject to the remaining checks. |
+| D34 | E4 requires a passing counting grade as well as meeting the minimum. For example, an explicit E minimum does not make a failing E grade sufficient. |
+
 ## Resolve before the dependent feature is implemented
 
 | Question | Owner / deadline | Required action |
