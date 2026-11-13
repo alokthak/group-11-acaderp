@@ -1,0 +1,18 @@
+# Thesis load counts only in the start term, and R5 is independent of passing.
+PROGRAM total=12 elective=0 mingpa=5.00 thesis_min_grade=C thesis_min_credits=4 thesis_min_gpa=6.00 maxload=8
+COURSE A REGULAR 4 CORE
+COURSE X SU 1 OPEN
+COURSE T THESIS 8 CORE
+COURSE U THESIS 8 OPEN
+STUDENT R Asha
+REGISTER R A 2025-1
+GRADE R A 2025-1 A
+REGISTER R T 2025-2
+GRADE R T 2025-2 S
+ELIGIBLE R X 2025-2
+ELIGIBLE R X 2025-3
+ELIGIBLE R U 2025-3
+GRADE R T 2025-3 S
+CONVERT R T D
+ELIGIBLE R U 2025-3
+GRAD R

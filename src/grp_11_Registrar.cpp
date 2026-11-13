@@ -179,10 +179,12 @@ void Registrar::addStudent(const std::string& roll, const std::string& name) {
 
 void Registrar::registerCourse(const std::string& roll, const std::string& courseCode,
                                const Term& term) {
-    Student& student = findEntity(students_, roll, unknownStudent);
-    const auto& course = *findEntity(catalogue_, courseCode, unknownCourse);
-    // Phase 2 implements E1. Phase 3 adds the shared eligibility decision.
-    student.addAttempt(Attempt(courseCode, course.type(), term, false));
+    const auto decision = eligible(roll, courseCode, term);
+    if (decision.failure) {
+        EligibilityService::throwForFailure(*decision.failure);
+    }
+    const auto type = catalogue_.at(courseCode)->type();
+    students_.at(roll).addAttempt(Attempt(courseCode, type, term, decision.improvement));
 }
 
 void Registrar::submitGrade(const std::string& roll, const std::string& courseCode,
@@ -222,6 +224,19 @@ GpaSummary Registrar::gpa(const std::string& roll) const {
 
 GradeSymbol Registrar::averageGrade(const std::string& roll) const {
     return audit_.averageGrade(findEntity(students_, roll, unknownStudent), catalogue_);
+}
+
+EligibilityDecision Registrar::eligible(const std::string& roll, const std::string& courseCode,
+                                        const Term& term) const {
+    return eligibility_.evaluate(roll, courseCode, term, students_, catalogue_, rules_, audit_);
+}
+
+GraduationResult Registrar::graduation(const std::string& roll) const {
+    return audit_.graduation(findEntity(students_, roll, unknownStudent), catalogue_, rules_);
+}
+
+std::vector<std::string> Registrar::transcript(const std::string& roll) const {
+    return audit_.transcript(findEntity(students_, roll, unknownStudent), catalogue_);
 }
 
 } // namespace acaderp

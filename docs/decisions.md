@@ -51,6 +51,9 @@ Do not silently turn a pending question into implemented behavior.
 | D25 | PROGRAM can update settings until the first successful COURSE. It accepts nonnegative credit settings and GPA thresholds from 0.00 to 10.00. The previous settings survive a rejected update. |
 | D26 | GRADE and CONVERT validate student, course, grade symbol and grade type before registration and lifecycle checks. GRADE routes thesis progress to the latest attempt started by the supplied term. CONVERT uses the latest thesis attempt by start term. Later registrations win ties. |
 | D27 | Explicit PRE minimum is S for an SU prerequisite and a letter for regular/thesis prerequisites. Omissions are resolved during eligibility using the specified defaults. |
+| D28 | A same-term repeat after a final grade is allowed when E1–E7 permit it. GRADE uses the latest registration in the matching term. |
+| D29 | Graduation R5 examines counting attempts and succeeds if any counting thesis has a final letter at or above the minimum. Credit and GPA rules remain independent. |
+| D30 | TRANSCRIPT is a one-line list of all attempts, ordered by term and course code, with registration order breaking ties. The README defines the exact format. |
 
 ## Resolve before the dependent feature is implemented
 
@@ -58,9 +61,6 @@ Do not silently turn a pending question into implemented behavior.
 | --- | --- | --- |
 | Whether shebang then group comment satisfies literal initial-comment rule | Alok / before release | Ask course staff; retain a directly runnable runner |
 | Exact counting-attempt chronology when submitted terms are out of order | Both / before Student implementation | Choose justified policy if unspecified; test it |
-| Whether R5 can use any qualifying thesis vs selected historical counting thesis | Both / before G3 | Apply counting-attempt rule; clarify remaining multi-thesis ambiguity |
-| Repeating the same course/term after an immediate final failure | Both / before eligibility | Preserve term lookup semantics; clarify if unspecified |
-| Transcript format/order | Alok / before G3 | Document deterministic output and tests in README |
 | Overflow bounds and performance workload | Alok / before G3/G4 | Checked integer operations and honest measurement plan |
 | Course AI/disclosure policy, repo access, portal timezone | Both / early, before release | Verify official course instructions |
 
