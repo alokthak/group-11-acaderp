@@ -8,7 +8,7 @@ OBJECTS := $(patsubst src/%.cpp,build/%.o,$(SOURCES))
 HEADERS := $(wildcard src/*.h)
 CONTRACT_TEST := build/framework_contracts
 DOMAIN_TEST := build/domain_model
-DOMAIN_OBJECTS := $(addprefix build/grp_11_,Term.o Grade.o Course.o ThesisRecord.o Attempt.o Student.o)
+DOMAIN_OBJECTS := $(addprefix build/grp_11_,Term.o Grade.o Course.o ThesisRecord.o Attempt.o Student.o CourseMaterial.o)
 PARSER_TEST := build/command_parser
 PARSER_OBJECTS := $(addprefix build/grp_11_,CommandParser.o Grade.o Term.o)
 

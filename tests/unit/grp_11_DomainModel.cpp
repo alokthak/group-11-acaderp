@@ -1,9 +1,11 @@
 // group-11
-// Domain-model unit checks (Phase 1, Arjun): Grade, Course hierarchy, Attempt,
-// Student counting attempt and ThesisRecord transitions. Expected values are
-// derived from the specification rules, not from running the code.
+// Domain-model unit checks (Phases 1-2, Arjun): Grade, Course hierarchy, Attempt,
+// Student counting attempt, ThesisRecord transitions and CourseMaterial deep
+// copies. Expected values are derived from the specification rules, not from
+// running the code.
 #include "grp_11_Attempt.h"
 #include "grp_11_Course.h"
+#include "grp_11_CourseMaterial.h"
 #include "grp_11_Exceptions.h"
 #include "grp_11_Grade.h"
 #include "grp_11_Student.h"
@@ -246,6 +248,46 @@ void testCountingAttempt() {
     require(student.attempts().size() == 6, "all history retained");
 }
 
+// Spec 5.1: clone() gives a deep copy, so a new instructor can modify their
+// copy without affecting the original. Edit both sides and check isolation.
+void testCourseMaterial() {
+    BasicCourseMaterial original("CS101 syllabus v1");
+    original.addLectureNote("L1 intro");
+    original.addAssignment("A1 basics");
+
+    // Use the clone only through the abstract base, as a caller would.
+    const std::unique_ptr<CourseMaterial> copy = original.clone();
+    require(copy != nullptr && copy.get() != &original, "clone is a new object");
+    require(copy->syllabus() == "CS101 syllabus v1" &&
+                copy->lectureNotes() == std::vector<std::string>{"L1 intro"} &&
+                copy->assignments() == std::vector<std::string>{"A1 basics"},
+            "clone starts with identical content");
+    require(copy->syllabus().data() != original.syllabus().data() &&
+                &copy->lectureNotes() != &original.lectureNotes() &&
+                &copy->assignments() != &original.assignments(),
+            "clone owns separate storage");
+
+    // The new instructor edits the copy; the original must not change.
+    copy->setSyllabus("CS101 syllabus v2 (new instructor)");
+    copy->addLectureNote("L2 extra");
+    copy->addAssignment("A2 project");
+    require(original.syllabus() == "CS101 syllabus v1" &&
+                original.lectureNotes().size() == 1 && original.assignments().size() == 1,
+            "editing the clone leaves the original unchanged");
+
+    // Editing the original afterwards must not leak into the copy either.
+    original.addLectureNote("L2 original");
+    require(copy->lectureNotes() == std::vector<std::string>{"L1 intro", "L2 extra"} &&
+                copy->assignments() == std::vector<std::string>{"A1 basics", "A2 project"},
+            "editing the original leaves the clone unchanged");
+
+    // A clone of a clone is also independent (virtual dispatch through the base).
+    const std::unique_ptr<CourseMaterial> second = copy->clone();
+    second->addAssignment("A3 extra");
+    require(copy->assignments().size() == 2 && second->assignments().size() == 3,
+            "clone of a clone is independent");
+}
+
 } // namespace
 
 int main() {
@@ -256,6 +298,7 @@ int main() {
         testThesisRecord();
         testThesisAttempt();
         testCountingAttempt();
+        testCourseMaterial();
         std::cout << "PASS domain model (" << checks << " checks)\n";
         return 0;
     } catch (std::exception& error) {
