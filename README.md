@@ -8,13 +8,11 @@ C++17 Academic Records & Graduation Audit System.
 | Alok Kumar Thakur | Initial framework, command pipeline, Registrar and academic audits |
 | Arjun Kapoor | Domain model, thesis lifecycle, course materials and eligibility |
 
-## Current status: Phase 2 Registrar and GPA
+## Current status: Phase 3 eligibility and academic queries
 
-The CLI executes PROGRAM, COURSE, STUDENT, REGISTER, GRADE, CONVERT, GPA and AVG.
-REGISTER currently checks student and course existence (E1). Phase 3 adds
-E2–E7 and implements ELIGIBLE, GRAD and TRANSCRIPT. Those three commands
-currently reach the explicit FATAL guard. See `docs/status.md` for integration
-and review status.
+The CLI executes all eleven commands. REGISTER and ELIGIBLE share the E1–E7
+eligibility rules. GRAD lists every unmet requirement in order. See
+`docs/status.md` for integration and review status.
 
 ## Build and checks
 
@@ -38,8 +36,8 @@ that the remote workflow has run.
 
 `./run_tests.sh` verifies the headers and typed error contracts and executes all
 active stdout fixtures. It reports smoke checks separately from the assignment
-fixture count. There are not ten assignment fixtures yet: that is a G3 goal.
-The official sample stays unchanged in `docs/acceptance/` until G3.
+fixture count. The suite includes ten assignment fixtures, including the
+unchanged official sample in `tests/T01.in` and `tests/T01.out`.
 
 ## Repository structure
 
@@ -48,7 +46,7 @@ src/                    Required class declarations and executable scaffold
 tests/unit/             Shared C++ contract checks
 tests/smoke/            Empty/comment/LF/CRLF framework fixtures
 tests/tooling/          Source guard regression tests
-docs/acceptance/        Official sample, activated in tests/ at G3
+tests/T01.in/.out       Official sample
 docs/design.md          Architecture and actual interface contracts
 docs/decisions.md       Assumptions and unresolved questions
 docs/team-workflow.md   Owners, branches, gates and review procedure
@@ -106,7 +104,24 @@ their separate chat histories are not shared project requirements.
    before applying the attempt and lifecycle rules. Thesis progress is routed to
    the latest attempt that started by the progress term. CONVERT targets the
    latest attempt by start term. Ties use the most recent registration.
-9. Registration repeat policy and transcript format will be finalized in Phase 3.
+9. A repeat in the same term can proceed after a final grade if E1–E7 permit
+   it. Grading uses the most recently registered attempt in that term.
+10. Graduation rule R5 succeeds if any counting thesis attempt has a final
+    letter at or above the configured minimum. Passing a thesis for credit
+    and meeting R5 are evaluated independently.
+
+## Transcript format
+
+`TRANSCRIPT <roll>` prints one line. An empty record prints
+`TRANSCRIPT <roll> EMPTY`. Otherwise, each registration contributes
+`<term> <course> <result>`, with entries separated by ` | `. Entries are
+ordered by term, course code, then registration order for ties.
+Results are grade symbols, PENDING, or the thesis state before conversion.
+A converted thesis shows its final letter. For example:
+
+```text
+TRANSCRIPT R1 2025-1 CS101 A | 2025-2 CS499 IN_PROGRESS
+```
 
 The decision log is `docs/decisions.md`. Mirror all final resolved assumptions
 here so the submission README is self-contained. Explicit specification rules and

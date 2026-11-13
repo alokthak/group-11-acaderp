@@ -63,14 +63,42 @@ struct ExecuteCommand {
         const auto letter = letterText(registrar.averageGrade(command.roll));
         output << "AVG " << command.roll << ' ' << letter << '\n';
     }
-    void operator()(const EligibleCommand&) const {
-        throw std::logic_error("ELIGIBLE execution is pending");
+    void operator()(const EligibleCommand& command) const {
+        const auto decision = registrar.eligible(command.roll, command.courseCode, command.term);
+        output << "ELIGIBLE " << command.roll << ' ' << command.courseCode;
+        if (decision.failure) {
+            output << " NO E" << static_cast<int>(*decision.failure) << '\n';
+        } else {
+            output << " YES\n";
+        }
     }
-    void operator()(const GradCommand&) const {
-        throw std::logic_error("GRAD execution is pending");
+    void operator()(const GradCommand& command) const {
+        const auto result = registrar.graduation(command.roll);
+        output << "GRAD " << command.roll;
+        if (result.failures.empty()) {
+            output << " YES\n";
+            return;
+        }
+        output << " NO ";
+        const char* separator = "";
+        for (const auto rule : result.failures) {
+            output << separator << 'R' << static_cast<int>(rule);
+            separator = ",";
+        }
+        output << '\n';
     }
-    void operator()(const TranscriptCommand&) const {
-        throw std::logic_error("TRANSCRIPT execution is pending");
+    void operator()(const TranscriptCommand& command) const {
+        const auto entries = registrar.transcript(command.roll);
+        output << "TRANSCRIPT " << command.roll;
+        if (entries.empty()) {
+            output << " EMPTY";
+        }
+        const char* separator = " ";
+        for (const auto& entry : entries) {
+            output << separator << entry;
+            separator = " | ";
+        }
+        output << '\n';
     }
 };
 

@@ -9,8 +9,7 @@
   executes every active pair without silently skipping known failures.
 - `tooling/`: source-only compliance checker regression tests (Python, CI only).
 
-T01 is reserved for the supplied official sample. Its unchanged contents stay in
-`docs/acceptance/` until G3; move them here when the full sample works. Arjun owns
+T01 contains the unchanged official sample and runs with the other fixtures. Arjun owns
 T10-T49; Alok owns T50-T89. Coordinate before exceeding a reserved range.
 
 Expected stdout must be reasoned independently and reviewed. Error diagnostics
