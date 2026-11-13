@@ -1,35 +1,31 @@
 <!-- group-11 -->
 # Shared project status
 
-Updated: 12 November 2026. Maintainer: Alok Kumar Thakur.
+Updated: 13 November 2026. Maintainer: Alok Kumar Thakur.
 
 ## Current phase
 
 - The shared framework merged in PR #2 at `2c7a9f4`.
 - Arjun's domain model merged in PR #4 at `0ab2aa5`. The revised thesis progress
   behavior distinguishes duplicate terms from earlier ungraded terms.
-- Alok's `feat/command-processing` branch starts from `0ab2aa5` and implements
-  typed command parsing and recoverable syntax errors.
-- G1 remains pending until command processing has been reviewed, merged and
-  verified with the domain model.
+- The command parser merged in PR #6 at `09edd1f`.
+- Arjun's course-material cloning merged in PR #8 at `9237b61`.
+- Alok's `feat/registrar-gpa` branch implements Phase 2 command execution and GPA.
 
 ## Handoff
 
-Arjun's domain implementation is on main. Alok prepares the command-processing
-PR and requests Arjun's review. After G1, Alok takes Registrar and GPA work and
-Arjun takes course materials and the remaining thesis integration work.
-
-The official sample is still under docs/acceptance. T50 verifies parser errors
-and physical line numbers. Valid commands require the Phase 2 Registrar path
-before the official sample can be executed end to end.
+Alok prepares the Registrar/GPA PR for Arjun's review. After G2, Arjun takes
+eligibility and Alok takes graduation and transcript queries. T50–T53 cover
+parser errors and the implemented command flows. The official sample remains
+under docs/acceptance until ELIGIBLE and GRAD are integrated.
 
 ## Gate history
 
 | Gate | State | Commit / evidence |
 | --- | --- | --- |
 | G0 | Passed | Framework merged at `2c7a9f4` |
-| G1 | Pending integration | Domain merged at `0ab2aa5`; parser review and merge pending |
-| G2 | Pending | Thesis + Registrar/GPA |
+| G1 | Passed | Parser merged at `09edd1f`, combined local checks passed |
+| G2 | Pending integration | Materials merged at `9237b61`, Registrar/GPA review and merge pending |
 | G3 | Pending | Required behavior, official sample and >=10 fixtures |
 | B0 | Pending | Conditional bonus readiness |
 | G4 | Pending | Hardening and feature freeze |

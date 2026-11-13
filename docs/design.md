@@ -8,8 +8,9 @@ for the current phase.
 
 1. CommandParser accepts one line and returns `optional<Command>`. Ignored input
    gives nullopt and syntax failures throw ParseException. It has no record or
-   output dependencies. The main loop currently reports valid commands through
-   its explicit FATAL guard until the Registrar execution path is implemented.
+   output dependencies. The main loop dispatches the implemented commands to
+   Registrar and formats GPA and AVG. The remaining query handlers reach the
+   explicit FATAL guard until their services are implemented.
 2. Command is a variant of eleven typed command structures. Entity IDs and grade
    symbols stay strings until their owning validation stage; Term has a separate
    validated factory. Do not move entity/state checks into token parsing and
