@@ -55,6 +55,15 @@ Do not silently turn a pending question into implemented behavior.
 | D29 | Graduation R5 examines counting attempts and succeeds if any counting thesis has a final letter at or above the minimum. Credit and GPA rules remain independent. |
 | D30 | TRANSCRIPT is a one-line list of all attempts, ordered by term and course code, with registration order breaking ties. The README defines the exact format. |
 
+## Eligibility policies (feat/eligibility, Arjun)
+
+| ID | Policy | Tests |
+| --- | --- | --- |
+| D31 | Anti-requisites are checked in one direction: E5 looks only at the requested course's own ANTI list. | T15, DomainModel testEligibility |
+| D32 | E6 counts every registration in the requested term, including graded and failed ones. A thesis counts only in its start term. | T14, T15 |
+| D33 | Improvement is used once per course. Retaking a passed course after that gives E2 even if its grade is C- or D. A retake after a failed improvement attempt is an ordinary retake. | T13 |
+| D34 | An explicit prerequisite minimum also requires a passing grade; an omitted minimum is D for regular/thesis and S for SU. | T14, testEligibility |
+
 ## Resolve before the dependent feature is implemented
 
 | Question | Owner / deadline | Required action |

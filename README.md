@@ -109,6 +109,15 @@ their separate chat histories are not shared project requirements.
 10. Graduation rule R5 succeeds if any counting thesis attempt has a final
     letter at or above the configured minimum. Passing a thesis for credit
     and meeting R5 are evaluated independently.
+11. Anti-requisites apply in one direction: registering a course is blocked
+    (E5) only when a course on its own ANTI list is passed.
+12. E6 counts every registration in the requested term, whatever its grade.
+    A thesis counts toward the load only in its start term.
+13. Grade improvement is used once per course. A further retake of a passed
+    course gives E2. A retake after a failed (E/F) improvement attempt is an
+    ordinary retake and is not an improvement.
+14. An explicit prerequisite minimum still requires a passing grade. An
+    omitted minimum is D for regular and thesis prerequisites and S for SU.
 
 ## Transcript format
 
