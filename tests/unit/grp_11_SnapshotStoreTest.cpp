@@ -6,6 +6,7 @@
 #include "grp_11_Registrar.h"
 #include "grp_11_SnapshotStore.h"
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <functional>
 #include <iostream>
@@ -131,6 +132,27 @@ void writeFile(const std::string& path, const std::string& text) {
     std::ofstream(path, std::ios::binary) << text;
 }
 
+std::string readFile(const std::string& path) {
+    std::ifstream input(path, std::ios::binary);
+    std::ostringstream text;
+    text << input.rdbuf();
+    return text.str();
+}
+
+// Temporary files a SAVE to <path> may create are named "<path>.tmp-<hex>".
+int leftoverTemporaries(const std::string& path) {
+    namespace fs = std::filesystem;
+    const fs::path target(path);
+    const std::string prefix = target.filename().string() + ".tmp-";
+    int count = 0;
+    for (const auto& entry : fs::directory_iterator(target.parent_path())) {
+        if (entry.path().filename().string().rfind(prefix, 0) == 0) {
+            ++count;
+        }
+    }
+    return count;
+}
+
 void testRoundTrip() {
     const Registrar original = buildRegistrar();
     const std::string text = snapshotText(original);
@@ -175,8 +197,7 @@ void testFiles() {
     Registrar fresh;
     fresh.load(path);
     require(queryFingerprint(fresh) == queryFingerprint(original), "file round trip");
-    std::ifstream leftover(path + ".tmp");
-    require(!leftover, "no temporary file is left after SAVE");
+    require(leftoverTemporaries(path) == 0, "no temporary file is left after SAVE");
 
     Registrar current = buildRegistrar();
     current.addStudent("R9", "Kept");
@@ -192,13 +213,47 @@ void testFiles() {
 
     requireCode([&] { current.save("build/no_such_dir/x.snap"); }, "E_FILE",
                 "SAVE into a missing directory");
-    requireCode([&] { current.save("build"); }, "E_FILE", "SAVE over a directory");
-    std::ifstream directoryTemp("build.tmp");
-    require(!directoryTemp, "failed SAVE removes its temporary file");
     require(snapshotText(current) == before, "failed SAVE keeps records");
 
-    std::remove(path.c_str());
-    std::remove(bad.c_str());
+    // A file that happens to be named like a temporary is never touched,
+    // whether the SAVE succeeds or fails (review regression).
+    const std::string ownTmp = path + ".tmp";
+    writeFile(ownTmp, "keep me\n");
+    SnapshotStore::save(original, path);
+    require(readFile(ownTmp) == "keep me\n", "successful SAVE keeps an existing .tmp file");
+    const std::string directory = "build/snapshot_test_dir";
+    std::filesystem::create_directories(directory);
+    writeFile(directory + ".tmp", "keep me too\n");
+    requireCode([&] { current.save(directory); }, "E_FILE", "SAVE over a directory");
+    require(readFile(directory + ".tmp") == "keep me too\n",
+            "failed SAVE keeps an existing .tmp file");
+    require(leftoverTemporaries(directory) == 0, "failed SAVE removes its own temporary file");
+    require(std::filesystem::is_directory(directory), "failed SAVE leaves the destination");
+
+    // A snapshot with two open attempts for one course is rejected as a whole.
+    std::string twoOpen = snapshotText(original);
+    const std::string pendingE1 = "ATTEMPT R1 E1 2025-3 0\n";
+    twoOpen.insert(twoOpen.find(pendingE1) + pendingE1.size(), "ATTEMPT R1 E1 2026-1 0\n");
+    writeFile(bad, twoOpen);
+    requireCode([&] { current.load(bad); }, "E_SNAPSHOT", "LOAD with two open attempts");
+    require(snapshotText(current) == before, "rejected LOAD (two open attempts) keeps records");
+
+    std::filesystem::remove(directory);
+    for (const auto& file : {path, bad, ownTmp, directory + ".tmp"}) {
+        std::remove(file.c_str());
+    }
+}
+
+// The README example must itself be a loadable snapshot (review regression).
+void testReadmeExample() {
+    const std::string readme = readFile("README.md");
+    const auto start = readme.find("ACADERP-SNAPSHOT 1\n");
+    require(start != std::string::npos, "README contains a snapshot example");
+    const auto end = readme.find("```", start);
+    std::istringstream example(readme.substr(start, end - start));
+    const Registrar loaded = SnapshotStore::read(example);
+    require(loaded.gpa("2023CS01").roundedHundredths == 933,
+            "README example loads: (4*10 + 8*9) / 12 = 9.33");
 }
 
 void testMalformed() {
@@ -230,6 +285,10 @@ void testMalformed() {
         {replaced("CONVERT B", "CONVERT S"), "CONVERT with a non-letter"},
         {replaced("PROGRESS 2025-1 X", "PROGRESS 2024-3 X"), "duplicate progress term"},
         {replaced("STUDENT R3 Cy", "STUDENT R2 Cy"), "duplicate student"},
+        {replaced("ATTEMPT R1 E1 2025-3 0\n", "ATTEMPT R1 E1 2025-3 0\nATTEMPT R1 E1 2026-1 0\n"),
+         "two pending attempts in one course"},
+        {replaced("STUDENT R3 Cy\n", "ATTEMPT R2 TH 2025-1 0\nSTUDENT R3 Cy\n"),
+         "two open attempts of one thesis"},
         {replaced("COURSE C1 REGULAR 4 CORE", "COURSE C1 REGULAR 0 CORE"), "bad course definition"},
         {replaced("PROGRAM total=20", "PROGRAM total=x"), "bad PROGRAM value"},
     };
@@ -260,6 +319,7 @@ int main() {
         testRoundTrip();
         testFiles();
         testMalformed();
+        testReadmeExample();
         std::cout << "PASS snapshot store (" << checks << " checks)\n";
         return 0;
     } catch (const std::exception& error) {

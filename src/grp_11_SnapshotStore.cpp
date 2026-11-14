@@ -3,10 +3,12 @@
 #include "grp_11_CommandParser.h"
 #include "grp_11_Exceptions.h"
 #include <algorithm>
+#include <cerrno>
 #include <cstdio>
 #include <fstream>
 #include <optional>
 #include <ostream>
+#include <random>
 #include <sstream>
 #include <stdexcept>
 #include <unordered_map>
@@ -202,9 +204,10 @@ public:
 
     std::size_t lineNumber() const noexcept { return lineNumber_; }
 
-    [[noreturn]] void fail(const std::string& reason) const {
-        throw SnapshotFormatException("Snapshot line " + std::to_string(lineNumber_) + ": " +
-                                      reason);
+    [[noreturn]] void fail(const std::string& reason) const { failAt(lineNumber_, reason); }
+
+    [[noreturn]] static void failAt(std::size_t line, const std::string& reason) {
+        throw SnapshotFormatException("Snapshot line " + std::to_string(line) + ": " + reason);
     }
 
 private:
@@ -242,6 +245,7 @@ private:
         attempt_.emplace(tokens[2], course->second->type(), Term::parse(tokens[3]),
                          tokens[4] == "1");
         attemptRoll_ = roll;
+        attemptLine_ = lineNumber_;
         attemptCourse_ = course->second.get();
     }
 
@@ -269,11 +273,24 @@ private:
         attempt_->convertThesis(grade);
     }
 
+    // History loads without eligibility, but REGISTER's E3 invariant must hold:
+    // a student never has two open attempts (pending, I or unfinished thesis)
+    // in the same course.
     void flushAttempt() {
-        if (attempt_) {
-            students_.at(attemptRoll_).addAttempt(std::move(*attempt_));
-            attempt_.reset();
+        if (!attempt_) {
+            return;
         }
+        Student& student = students_.at(attemptRoll_);
+        if (attempt_->isOpen()) {
+            for (const auto& existing : student.attempts()) {
+                if (existing.courseCode() == attempt_->courseCode() && existing.isOpen()) {
+                    failAt(attemptLine_, "second open attempt for " + attemptRoll_ + " in " +
+                                             attempt_->courseCode());
+                }
+            }
+        }
+        student.addAttempt(std::move(*attempt_));
+        attempt_.reset();
     }
 
     Registrar& target_;
@@ -285,8 +302,29 @@ private:
     bool ended_ = false;
     std::optional<Attempt> attempt_;
     std::string attemptRoll_;
+    std::size_t attemptLine_ = 0;
     const Course* attemptCourse_ = nullptr;
 };
+
+// Creates a temporary file beside the destination that did not exist before
+// ("x" = exclusive create, C11/C++17), so SAVE never overwrites or removes a
+// file it did not create. Returns nullptr if no such file can be created.
+std::FILE* createUniqueTemporary(const std::string& path, std::string& name) {
+    static std::mt19937_64 generator{std::random_device{}()};
+    for (int attempt = 0; attempt < 100; ++attempt) {
+        std::ostringstream candidate;
+        candidate << path << ".tmp-" << std::hex << generator();
+        errno = 0;
+        if (std::FILE* file = std::fopen(candidate.str().c_str(), "wbx")) {
+            name = candidate.str();
+            return file;
+        }
+        if (errno != EEXIST) {
+            return nullptr;
+        }
+    }
+    return nullptr;
+}
 
 } // namespace
 
@@ -333,18 +371,17 @@ Registrar SnapshotStore::read(std::istream& input) {
 void SnapshotStore::save(const Registrar& registrar, const std::string& path) {
     std::ostringstream text;
     write(registrar, text);
-    const std::string temporary = path + ".tmp";
-    {
-        std::ofstream output(temporary, std::ios::binary | std::ios::trunc);
-        if (output) {
-            output << text.str();
-            output.flush();
-        }
-        if (!output) {
-            output.close();
-            std::remove(temporary.c_str());
-            throw SnapshotFileException("Cannot write snapshot " + path);
-        }
+    std::string temporary;
+    std::FILE* file = createUniqueTemporary(path, temporary);
+    if (!file) {
+        throw SnapshotFileException("Cannot create a temporary file for snapshot " + path);
+    }
+    const std::string data = text.str();
+    const bool written = std::fwrite(data.data(), 1, data.size(), file) == data.size();
+    const bool closed = std::fclose(file) == 0;
+    if (!written || !closed) {
+        std::remove(temporary.c_str()); // Only the file this save created.
+        throw SnapshotFileException("Cannot write snapshot " + path);
     }
     if (std::rename(temporary.c_str(), path.c_str()) != 0) {
         std::remove(temporary.c_str());

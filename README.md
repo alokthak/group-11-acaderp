@@ -128,6 +128,7 @@ ACADERP-SNAPSHOT 1
 PROGRAM total=20 elective=3 mingpa=5.00 thesis_min_grade=C thesis_min_credits=10 thesis_min_gpa=6.00 maxload=12
 COURSE CS101 REGULAR 4 CORE
 COURSE CS102 REGULAR 4 CORE PRE=CS101:C
+COURSE CS499 THESIS 8 CORE PRE=CS102
 STUDENT 2023CS01 Asha
 ATTEMPT 2023CS01 CS101 2024-1 0
 GRADE 2024-1 A
@@ -145,8 +146,12 @@ Courses are written prerequisites first, and students in roll order.
   rules, so a file that breaks them is rejected.
 - LOAD builds the new records separately and replaces the current ones only
   after the whole file is valid. A failed LOAD changes nothing.
-- SAVE writes `<file>.tmp` and then renames it, so a failed SAVE never damages
-  an existing snapshot.
+- SAVE writes a new, uniquely named temporary file beside `<file>` and then
+  renames it into place. A failed SAVE removes only that temporary file and
+  never damages an existing snapshot or any other file.
+- A snapshot may hold any number of finished attempts per course, but at most
+  one open attempt (pending, `I` or unfinished thesis) per student and course,
+  matching E3. A snapshot that breaks this is rejected.
 - A file that cannot be opened, read or written gives `E_FILE`. A malformed or
   inconsistent snapshot gives `E_SNAPSHOT`. Both derive from
   `PersistenceException`, since the assignment defines no codes for them.

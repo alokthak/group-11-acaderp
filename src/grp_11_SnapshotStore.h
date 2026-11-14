@@ -14,7 +14,8 @@ namespace acaderp {
 // through Course/Attempt/ThesisRecord validation again.
 class SnapshotStore {
 public:
-    // Writes to "<path>.tmp" and renames it, so an existing file survives failure.
+    // Writes a new uniquely named temporary file beside <path> and renames it into
+    // place. A failed SAVE leaves the destination and all other files untouched.
     static void save(const Registrar& registrar, const std::string& path);
     // Strong guarantee: the registrar changes only if the whole file is valid.
     static void load(Registrar& registrar, const std::string& path);
