@@ -102,6 +102,10 @@ struct ExecuteCommand {
     }
     void operator()(const SaveCommand& command) const { registrar.save(command.path); }
     void operator()(const LoadCommand& command) const { registrar.load(command.path); }
+    void operator()(const ChangeCommand& command) const {
+        registrar.changeGrade(command.authority, command.roll, command.courseCode,
+                              command.term, command.symbol, command.reason);
+    }
 };
 
 void runCommandLoop(std::istream& input, std::ostream& output,

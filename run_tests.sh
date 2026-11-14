@@ -24,7 +24,11 @@ for input in tests/smoke/*.in tests/T[0-9]*.in; do
         printf 'FAIL %s: expected-output file missing\n' "$label"
         continue
     fi
-    if ./acaderp < "$input" > "$test_tmp/actual.out" 2> "$test_tmp/diagnostics.txt"; then
+    fixture_dir="$test_tmp/run-$total"
+    mkdir -p "$fixture_dir/build"
+    ln -s "$project_dir/tests" "$fixture_dir/tests"
+    if (cd "$fixture_dir" && "$project_dir/acaderp") \
+        < "$input" > "$test_tmp/actual.out" 2> "$test_tmp/diagnostics.txt"; then
         if diff -u "$expected" "$test_tmp/actual.out"; then
             # Smoke input has no errors, so diagnostics must also be empty.
             case "$input" in

@@ -1,0 +1,31 @@
+# DEAN checks and corrections for regular, SU and thesis grades.
+PROGRAM thesis_min_credits=3 thesis_min_gpa=5.00
+COURSE A REGULAR 3 CORE
+COURSE B SU 1 OPEN
+COURSE T THESIS 3 OPEN
+STUDENT R Asha
+REGISTER R A 2025-1
+CHANGE DEAN R A 2025-1 A No final grade yet
+GRADE R A 2025-1 I
+GRADE R A 2025-1 C
+CHANGE STAFF R A 2025-1 A Scoring correction
+GPA R
+CHANGE DEAN R A 2025-1 A
+CHANGE DEAN R A 2025-1 I Invalid replacement
+CHANGE DEAN R A 2025-1 B Corrected mark
+GPA R
+GRADE R A 2025-1 A
+REGISTER R B 2025-2
+GRADE R B 2025-2 X
+CHANGE DEAN R B 2025-2 S Attendance corrected
+REGISTER R T 2025-2
+GRADE R T 2025-2 S
+CONVERT R T C
+CHANGE DEAN R T 2025-2 A Thesis review corrected
+GPA R
+SAVE ./grade-changes.log
+SAVE build/corrected.snap
+CHANGE DEAN R A 2025-1 D Later revision
+LOAD build/corrected.snap
+GPA R
+TRANSCRIPT R

@@ -1,7 +1,7 @@
 <!-- group-11 -->
 # Shared project status
 
-Updated: 13 November 2026. Maintainer: Alok Kumar Thakur.
+Updated: 14 November 2026. Maintainer: Alok Kumar Thakur.
 
 ## Current phase
 
@@ -14,16 +14,15 @@ Updated: 13 November 2026. Maintainer: Alok Kumar Thakur.
 - Arjun's eligibility service merged in PR #12 at `99ab5e7`.
 - Graduation and transcript queries merged in PR #14 at `a6dae39`.
 - Domain hardening and eligibility assumptions merged in PR #16 at `aee1559`.
+- G4 integration and packaging documentation merged in PR #18 at `3bb2712`.
+- Arjun's SAVE/LOAD implementation merged in PR #20 at `bb484ea`.
 
 ## Handoff
 
-Alok prepares the integration and packaging PR for Arjun's review. The merged
-baseline passed 20 input/output checks locally, including the unchanged official
-sample and all 17 assignment fixtures. The G4 branch documents the 3,200-student
-workload. The extracted rehearsal ZIP built on Linux aarch64 with GCC 15.2.0
-and passed all 20 input/output checks, including T01, and the unit checks.
-The ZIP contains 73 text files and retains the executable bit on run_tests.sh.
-Rebuild the archive from the reviewed merge commit before upload.
+Alok implements CHANGE on the shared bonus branch, with Arjun reviewing.
+T59 exercises grade correction against the merged snapshot format. The
+allocator design is drafted jointly for the follow-up bonus PR. Rebuild the
+archive from the reviewed merge commit before upload.
 
 ## Gate history
 
@@ -33,6 +32,6 @@ Rebuild the archive from the reviewed merge commit before upload.
 | G1 | Passed | Parser merged at `09edd1f`, combined local checks passed |
 | G2 | Passed | Registrar/GPA merged at `54f238f` |
 | G3 | Passed | PR #14 merged at `a6dae39`, integrated suite verified on `aee1559` |
-| B0 | Pending | Conditional bonus readiness |
-| G4 | Pending review | Domain hardening merged at `aee1559`; Linux ZIP rehearsal passed |
+| B0 | In progress | SAVE/LOAD merged at `bb484ea`; CHANGE and allocator design under review |
+| G4 | Passed | PR #18 merged at `3bb2712`; Linux ZIP rehearsal passed |
 | G5 | Pending | Archive and upload verification |

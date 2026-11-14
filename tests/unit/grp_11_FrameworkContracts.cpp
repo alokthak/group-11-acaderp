@@ -40,7 +40,7 @@ static_assert(std::is_same<decltype(std::declval<const Student&>().countingAttem
               "Counting-attempt view must be const");
 static_assert(std::is_integral<GpaHundredths>::value, "GPA path uses integer hundredths");
 // Eleven required command types plus the bonus SAVE and LOAD.
-static_assert(std::variant_size<Command>::value == 13, "Eleven required plus two bonus command types");
+static_assert(std::variant_size<Command>::value == 14, "Eleven required plus three bonus command types");
 
 void require(bool condition, const char* message) {
     if (!condition) {

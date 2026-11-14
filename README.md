@@ -27,7 +27,7 @@ unit test executables stay in `build/`. `make clean` removes the build products.
 
 `./run_tests.sh` verifies the headers and typed error contracts and executes all
 active stdout fixtures. It reports smoke checks separately from the assignment
-fixture count. The suite includes 17 assignment fixtures, including the
+fixture count. The suite includes 19 assignment fixtures, including the
 unchanged official sample in `tests/T01.in` and `tests/T01.out`.
 
 ## Submission contents
@@ -158,6 +158,33 @@ Courses are written prerequisites first, and students in roll order.
 
 T17 and `tests/unit/grp_11_SnapshotStoreTest.cpp` cover a round trip into a
 fresh registrar, failed loads and saves, and 22 kinds of malformed snapshot.
+
+## Bonus: authorized grade corrections
+
+`CHANGE DEAN <roll> <course> <term> <new-grade> <reason words...>` silently
+corrects a final grade. The literal DEAN token is case-sensitive and assumes
+trusted assignment scripts. The term identifies the registration (the start
+term for a thesis). If multiple attempts match, the latest registration wins.
+The replacement must be final and valid for the course type. The command
+joins the reason words with single spaces.
+
+Each successful correction adds a line to `grade-changes.log` in the working
+directory. The line contains epoch seconds, DEAN, the quoted roll and course,
+the term, the old and new grades, and the quoted reason. The program replaces
+the log atomically before applying the correction. An audit write failure
+preserves the grade. Use one AcadERP process per working directory.
+
+Ordinary GRADE and CONVERT retain their lifecycle rules. A correction replaces
+the final grade in the snapshot data and preserves other history, including
+any prior I and thesis progress. SAVE and LOAD carry the corrected grade.
+The separate audit log records the previous grade and remains in place when
+LOAD restores an older snapshot. SAVE rejects the audit log as a destination.
+
+Wrong authority returns E_CHANGE_AUTH. An attempt without a final grade or a
+nonfinal replacement returns E_CHANGE_STATE. A missing reason returns E_PARSE.
+Audit failures use E_FILE. Existing lookup and grade validation errors apply.
+T59 tests corrections for regular, SU, and thesis grades, rejected changes,
+ordinary grade immutability, and the SAVE/LOAD round trip.
 
 ## Performance
 

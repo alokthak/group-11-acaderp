@@ -134,6 +134,18 @@ public:
     explicit NoGpaDataException(const std::string& message)
         : ComputationException("E_NO_GPA", message) {}
 };
+
+class ChangeAuthorizationException : public GradeException {
+public:
+    explicit ChangeAuthorizationException(const std::string& message)
+        : GradeException("E_CHANGE_AUTH", message) {}
+};
+
+class ChangeStateException : public GradeException {
+public:
+    explicit ChangeStateException(const std::string& message)
+        : GradeException("E_CHANGE_STATE", message) {}
+};
 class SnapshotFileException : public PersistenceException {
 public:
     explicit SnapshotFileException(const std::string& message)

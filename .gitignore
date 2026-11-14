@@ -5,6 +5,7 @@
 /output/
 /tmp/
 /group-11.zip
+/grade-changes.log
 *.o
 *.obj
 *.a
