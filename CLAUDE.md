@@ -47,5 +47,8 @@ Arjun independently verifies that exact archive.
   README section before release, following the course policy.
 - When reviewing Alok's PRs, build and test the branch in a separate worktree
   or copy, and compute important expected results independently from the spec.
+- Arjun's `g++` is Apple Clang; CI and grading use GCC on Linux. Before a push,
+  run ./run_tests.sh in Docker (`gcc:14` image) on a clean copy, since GCC
+  rejects some code Clang accepts.
 - Expected .out files are derived by hand from the spec, never copied from the
   program's output. Generated snapshots, logs and binaries stay out of git.

@@ -279,7 +279,7 @@ private:
     Registrar& target_;
     const CourseCatalogue& catalogue_;
     std::unordered_map<std::string, Student>& students_;
-    const CommandParser parser_;
+    const CommandParser parser_{};
     std::size_t lineNumber_ = 0;
     bool headerSeen_ = false;
     bool ended_ = false;
