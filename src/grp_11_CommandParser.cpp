@@ -250,6 +250,19 @@ std::optional<Command> CommandParser::parse(std::string_view line) const {
         }
         return LoadCommand{path};
     }
+    if (name == "CHANGE") {
+        if (tokens.size() < 7) {
+            throw ParseException("CHANGE requires authority, roll, course, term, grade and reason");
+        }
+        std::string reason(tokens[6]);
+        for (std::size_t i = 7; i < tokens.size(); ++i) {
+            reason += ' ';
+            reason += tokens[i];
+        }
+        return ChangeCommand{std::string(tokens[1]), std::string(tokens[2]),
+                             std::string(tokens[3]), Term::parse(tokens[4]),
+                             std::string(tokens[5]), std::move(reason)};
+    }
     throw ParseException("Unknown command " + std::string(name));
 }
 

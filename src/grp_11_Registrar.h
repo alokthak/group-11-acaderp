@@ -36,6 +36,9 @@ public:
     // Bonus: whole-state snapshot. LOAD replaces everything or nothing.
     void save(const std::string& path) const;
     void load(const std::string& path);
+    void changeGrade(const std::string& authority, const std::string& roll,
+                     const std::string& courseCode, const Term& term,
+                     const std::string& symbol, const std::string& reason);
 
 private:
     friend class SnapshotStore;
