@@ -33,8 +33,12 @@ public:
                                  const std::string& courseCode,
                                  const Term& term) const;
     std::vector<std::string> transcript(const std::string& roll) const;
+    // Bonus: whole-state snapshot. LOAD replaces everything or nothing.
+    void save(const std::string& path) const;
+    void load(const std::string& path);
 
 private:
+    friend class SnapshotStore;
     ProgramRules rules_;
     CourseCatalogue catalogue_;
     std::unordered_map<std::string, Student> students_;

@@ -242,6 +242,14 @@ std::optional<Command> CommandParser::parse(std::string_view line) const {
         }
         return TranscriptCommand{roll};
     }
+    if (name == "SAVE" || name == "LOAD") {
+        requireSize(tokens, 2);
+        const std::string path(tokens[1]);
+        if (name == "SAVE") {
+            return SaveCommand{path};
+        }
+        return LoadCommand{path};
+    }
     throw ParseException("Unknown command " + std::string(name));
 }
 

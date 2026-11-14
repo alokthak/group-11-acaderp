@@ -38,6 +38,11 @@ class ComputationException : public ErpException {
 protected:
     using ErpException::ErpException;
 };
+// Bonus SAVE/LOAD errors; the assignment defines no codes for them.
+class PersistenceException : public ErpException {
+protected:
+    using ErpException::ErpException;
+};
 
 class ParseException : public InputException {
 public:
@@ -128,6 +133,16 @@ class NoGpaDataException : public ComputationException {
 public:
     explicit NoGpaDataException(const std::string& message)
         : ComputationException("E_NO_GPA", message) {}
+};
+class SnapshotFileException : public PersistenceException {
+public:
+    explicit SnapshotFileException(const std::string& message)
+        : PersistenceException("E_FILE", message) {}
+};
+class SnapshotFormatException : public PersistenceException {
+public:
+    explicit SnapshotFormatException(const std::string& message)
+        : PersistenceException("E_SNAPSHOT", message) {}
 };
 
 } // namespace acaderp
