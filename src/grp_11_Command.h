@@ -22,11 +22,14 @@ struct AvgCommand { std::string roll; };
 struct GradCommand { std::string roll; };
 struct EligibleCommand { std::string roll; std::string courseCode; Term term; };
 struct TranscriptCommand { std::string roll; };
+struct SaveCommand { std::string path; };
+struct LoadCommand { std::string path; };
 
 using Command = std::variant<ProgramCommand, CourseCommand, StudentCommand,
                              RegisterCommand, GradeCommand, ConvertCommand,
                              GpaCommand, AvgCommand, GradCommand,
-                             EligibleCommand, TranscriptCommand>;
+                             EligibleCommand, TranscriptCommand, SaveCommand,
+                             LoadCommand>;
 
 } // namespace acaderp
 

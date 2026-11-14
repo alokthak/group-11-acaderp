@@ -64,6 +64,12 @@ Do not silently turn a pending question into implemented behavior.
 | D33 | Improvement is used once per course. Retaking a passed course after that gives E2 even if its grade is C- or D. A retake after a failed improvement attempt is an ordinary retake. | T13 |
 | D34 | An explicit prerequisite minimum also requires a passing grade; an omitted minimum is D for regular/thesis and S for SU. | T14, testEligibility |
 
+## Bonus policies
+
+| ID | Policy | Tests |
+| --- | --- | --- |
+| D35 | SAVE/LOAD use a versioned line-based snapshot (format in README). LOAD restores records without re-running eligibility but re-applies every grade through domain validation, and replaces state only when the whole file is valid. SAVE writes a temporary file and renames it. New codes E_FILE and E_SNAPSHOT form a PersistenceException family. The grade-change audit log is separate: SAVE does not copy it and LOAD does not modify it. | T17, SnapshotStoreTest |
+
 ## Resolve before the dependent feature is implemented
 
 | Question | Owner / deadline | Required action |

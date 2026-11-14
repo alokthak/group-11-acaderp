@@ -113,6 +113,47 @@ A converted thesis shows its final letter. For example:
 TRANSCRIPT R1 2025-1 CS101 A | 2025-2 CS499 IN_PROGRESS
 ```
 
+## Bonus: SAVE and LOAD
+
+`SAVE <file>` writes the complete record set to a text snapshot. `LOAD <file>`
+replaces the current records with the snapshot's contents. Both print nothing
+on success. The file name is one token.
+
+The snapshot holds the PROGRAM settings, the course catalogue, every student,
+and every attempt in registration order with its improvement flag, full grade
+history (including `I`), thesis progress grades and conversion:
+
+```text
+ACADERP-SNAPSHOT 1
+PROGRAM total=20 elective=3 mingpa=5.00 thesis_min_grade=C thesis_min_credits=10 thesis_min_gpa=6.00 maxload=12
+COURSE CS101 REGULAR 4 CORE
+COURSE CS102 REGULAR 4 CORE PRE=CS101:C
+STUDENT 2023CS01 Asha
+ATTEMPT 2023CS01 CS101 2024-1 0
+GRADE 2024-1 A
+ATTEMPT 2023CS01 CS499 2025-1 0
+PROGRESS 2025-1 S
+CONVERT A-
+END
+```
+
+`GRADE`, `PROGRESS` and `CONVERT` lines belong to the `ATTEMPT` above them.
+Courses are written prerequisites first, and students in roll order.
+
+- LOAD restores records without re-running E1–E7, because they were valid
+  when created. Every grade is still re-applied through the course and thesis
+  rules, so a file that breaks them is rejected.
+- LOAD builds the new records separately and replaces the current ones only
+  after the whole file is valid. A failed LOAD changes nothing.
+- SAVE writes `<file>.tmp` and then renames it, so a failed SAVE never damages
+  an existing snapshot.
+- A file that cannot be opened, read or written gives `E_FILE`. A malformed or
+  inconsistent snapshot gives `E_SNAPSHOT`. Both derive from
+  `PersistenceException`, since the assignment defines no codes for them.
+
+T17 and `tests/unit/grp_11_SnapshotStoreTest.cpp` cover a round trip into a
+fresh registrar, failed loads and saves, and 22 kinds of malformed snapshot.
+
 ## Performance
 
 Student and course lookups use hash tables with expected O(1) lookup time.

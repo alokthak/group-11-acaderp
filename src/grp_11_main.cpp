@@ -100,6 +100,8 @@ struct ExecuteCommand {
         }
         output << '\n';
     }
+    void operator()(const SaveCommand& command) const { registrar.save(command.path); }
+    void operator()(const LoadCommand& command) const { registrar.load(command.path); }
 };
 
 void runCommandLoop(std::istream& input, std::ostream& output,

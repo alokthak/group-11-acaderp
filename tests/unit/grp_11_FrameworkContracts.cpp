@@ -39,7 +39,8 @@ static_assert(std::is_same<decltype(std::declval<const Student&>().countingAttem
                                std::declval<const std::string&>())), const Attempt*>::value,
               "Counting-attempt view must be const");
 static_assert(std::is_integral<GpaHundredths>::value, "GPA path uses integer hundredths");
-static_assert(std::variant_size<Command>::value == 11, "Eleven required command types");
+// Eleven required command types plus the bonus SAVE and LOAD.
+static_assert(std::variant_size<Command>::value == 13, "Eleven required plus two bonus command types");
 
 void require(bool condition, const char* message) {
     if (!condition) {
@@ -118,7 +119,9 @@ int main() {
         verifyError<CreditLimitExceededException, RegistrationException>("E_CREDIT_LIMIT");
         verifyError<ThesisNotAllowedException, RegistrationException>("E_THESIS_NOT_ALLOWED");
         verifyError<NoGpaDataException, ComputationException>("E_NO_GPA");
-        std::cout << "PASS framework contracts (18 typed errors, defaults, terms, interfaces)\n";
+        verifyError<SnapshotFileException, PersistenceException>("E_FILE");
+        verifyError<SnapshotFormatException, PersistenceException>("E_SNAPSHOT");
+        std::cout << "PASS framework contracts (18 typed errors + 2 bonus, defaults, terms, interfaces)\n";
         return 0;
     } catch (std::exception& error) {
         std::cerr << "FAIL framework contracts: " << error.what() << '\n';

@@ -11,8 +11,10 @@ DOMAIN_TEST := build/domain_model
 DOMAIN_OBJECTS := $(addprefix build/grp_11_,Term.o Grade.o Course.o ThesisRecord.o Attempt.o Student.o CourseMaterial.o AcademicAudit.o EligibilityService.o)
 PARSER_TEST := build/command_parser
 PARSER_OBJECTS := $(addprefix build/grp_11_,CommandParser.o Grade.o Term.o)
+SNAPSHOT_TEST := build/snapshot_store
+SNAPSHOT_OBJECTS := $(filter-out build/grp_11_main.o,$(OBJECTS))
 
-.PHONY: all clean test framework-check headers-check domain-check parser-check
+.PHONY: all clean test framework-check headers-check domain-check parser-check snapshot-check
 
 all: acaderp
 
@@ -46,13 +48,19 @@ $(PARSER_TEST): tests/unit/grp_11_CommandParserTest.cpp $(HEADERS) $(PARSER_OBJE
 parser-check: $(PARSER_TEST)
 	./$(PARSER_TEST)
 
-framework-check: headers-check $(CONTRACT_TEST) domain-check parser-check
+$(SNAPSHOT_TEST): tests/unit/grp_11_SnapshotStoreTest.cpp $(HEADERS) $(SNAPSHOT_OBJECTS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< $(SNAPSHOT_OBJECTS) -o $@
+
+snapshot-check: $(SNAPSHOT_TEST)
+	./$(SNAPSHOT_TEST)
+
+framework-check: headers-check $(CONTRACT_TEST) domain-check parser-check snapshot-check
 	./$(CONTRACT_TEST)
 
 test:
 	./run_tests.sh
 
 clean:
-	$(RM) $(OBJECTS) $(OBJECTS:.o=.d) $(CONTRACT_TEST) $(DOMAIN_TEST) $(PARSER_TEST) acaderp
+	$(RM) $(OBJECTS) $(OBJECTS:.o=.d) $(CONTRACT_TEST) $(DOMAIN_TEST) $(PARSER_TEST) $(SNAPSHOT_TEST) acaderp
 
 -include $(OBJECTS:.o=.d)

@@ -3,7 +3,7 @@ name: Framework checks
 
 on:
   push:
-    branches: [main, 'setup/**', 'feat/**', 'fix/**', 'test/**', 'bonus/**']
+    branches: [main, 'setup/**', 'feat/**', 'fix/**', 'test/**', bonus, 'bonus/**']
   pull_request:
     branches: [main]
 

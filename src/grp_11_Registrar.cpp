@@ -1,6 +1,7 @@
 // group-11
 #include "grp_11_Registrar.h"
 #include "grp_11_Exceptions.h"
+#include "grp_11_SnapshotStore.h"
 #include <charconv>
 #include <memory>
 #include <string_view>
@@ -234,6 +235,10 @@ EligibilityDecision Registrar::eligible(const std::string& roll, const std::stri
 GraduationResult Registrar::graduation(const std::string& roll) const {
     return audit_.graduation(findEntity(students_, roll, unknownStudent), catalogue_, rules_);
 }
+
+void Registrar::save(const std::string& path) const { SnapshotStore::save(*this, path); }
+
+void Registrar::load(const std::string& path) { SnapshotStore::load(*this, path); }
 
 std::vector<std::string> Registrar::transcript(const std::string& roll) const {
     return audit_.transcript(findEntity(students_, roll, unknownStudent), catalogue_);
