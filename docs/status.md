@@ -19,10 +19,10 @@ Updated: 14 November 2026. Maintainer: Alok Kumar Thakur.
 
 ## Handoff
 
-Alok implements CHANGE on the shared bonus branch, with Arjun reviewing.
-T59 exercises grade correction against the merged snapshot format. The
-allocator design is drafted jointly for the follow-up bonus PR. Rebuild the
-archive from the reviewed merge commit before upload.
+Alok added CHANGE and drafted the allocator design on the shared bonus branch
+for Arjun's review. T59 exercises grade correction against the merged snapshot
+format. Review the allocator design together and rebuild the archive from the
+reviewed merge commit before upload.
 
 ## Gate history
 
@@ -32,6 +32,6 @@ archive from the reviewed merge commit before upload.
 | G1 | Passed | Parser merged at `09edd1f`, combined local checks passed |
 | G2 | Passed | Registrar/GPA merged at `54f238f` |
 | G3 | Passed | PR #14 merged at `a6dae39`, integrated suite verified on `aee1559` |
-| B0 | In progress | SAVE/LOAD merged at `bb484ea`; CHANGE and allocator design under review |
+| B0 | Pending review | SAVE/LOAD merged at `bb484ea`; CHANGE and allocator design ready for review |
 | G4 | Passed | PR #18 merged at `3bb2712`; Linux ZIP rehearsal passed |
 | G5 | Pending | Archive and upload verification |

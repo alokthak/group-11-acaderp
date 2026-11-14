@@ -208,6 +208,42 @@ The 0.5890-second median is well within one hour for this workload. Longer
 attempt histories and a larger catalogue increase audit costs. This measurement
 covers a single process with generated input held in memory.
 
+## Bonus: student allocator design
+
+At present the Registrar uses an ordinary `std::unordered_map` to own students.
+For larger cohorts, use a C++17 `std::pmr::memory_resource` to pool the map's
+small, single-node allocations. Forward larger requests, including bucket
+arrays, to the upstream allocator. The map still owns the objects and calls
+their constructors and destructors.
+
+Use slabs of 256 aligned slots per size and alignment class as a starting
+point. Each slab tracks its live slot count and has its own free list.
+Maintain a list of slabs with a free slot so allocation can reuse one before
+requesting a new block. Record the owning slab in slot metadata. A small
+allocation or return then uses a constant-time free-list operation once the
+size class is selected.
+
+On student removal, the map destroys the student and releases its attempt
+history before returning the node slot. Release a slab when its last live
+slot is returned, retaining at most one empty slab per size class for
+near-term growth. Live nodes keep their addresses. After a large batch of
+removals, the map can request a smaller bucket array with `rehash(0)`.
+Partially occupied slabs can retain unused slots, and returning an empty slab
+to the upstream allocator may leave its memory cached by that allocator.
+
+Keep the resource alive until all containers that use it have been destroyed.
+For LOAD, build and validate a new state together with its own resource. Swap
+the owners of the whole states after validation, then destroy the old
+containers before releasing their resource. This preserves LOAD's failure
+guarantee and avoids swapping maps with unequal allocator resources.
+
+To evaluate a prototype, compare the default allocator and the slab design
+over repeated growth and shrink cycles. Grow beyond 3,000 students, erase
+clustered and scattered groups, and grow again. Measure peak and retained
+memory, upstream allocation counts, and insertion and erasure latency.
+Verify that each erased student is destroyed exactly once, references to
+remaining students stay valid, and only empty slabs are released.
+
 ## Submission and source safety
 
 The submission archive is **group-11.zip** and contains the source and tests

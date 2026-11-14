@@ -70,6 +70,7 @@ Do not silently turn a pending question into implemented behavior.
 | --- | --- | --- |
 | D35 | SAVE/LOAD use a versioned line-based snapshot (format in README). LOAD restores records without re-running eligibility but re-applies every grade through domain validation, and replaces state only when the whole file is valid. SAVE writes a new uniquely named temporary file (exclusive create) and renames it; failure removes only that file. A snapshot may not hold two open attempts for one student and course (E3 invariant). New codes E_FILE and E_SNAPSHOT form a PersistenceException family. The grade-change audit log is separate: SAVE does not copy it and LOAD does not modify it. | T17, SnapshotStoreTest |
 | D36 | CHANGE requires a literal DEAN token and a nonempty single-line reason. It corrects the final grade on the latest registration matching the course and term. It writes a separate audit record before applying the correction. Snapshot grammar remains version 1 and saves the corrected final grade. | T59 |
+| D37 | The allocator bonus is a design described in the README. It proposes pooled student nodes and empty-slab reclamation. Runtime containers use the standard allocator. | Design review and proposed growth/shrink benchmark |
 
 ## Resolve before the dependent feature is implemented
 
