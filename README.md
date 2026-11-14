@@ -8,51 +8,38 @@ C++17 Academic Records & Graduation Audit System.
 | Alok Kumar Thakur | Initial framework, command pipeline, Registrar and academic audits |
 | Arjun Kapoor | Domain model, thesis lifecycle, course materials and eligibility |
 
-## Current status: Phase 3 eligibility and academic queries
-
 The CLI executes all eleven commands. REGISTER and ELIGIBLE share the E1–E7
-eligibility rules. GRAD lists every unmet requirement in order. See
-`docs/status.md` for integration and review status.
+eligibility rules. GRAD lists every unmet requirement in order.
 
 ## Build and checks
 
-Requirements: a C++17 compiler available as `g++`, Make, a POSIX shell and `diff`.
-Development compliance tools additionally use Python 3 with no third-party
-packages. No IDE-specific configuration or package manager is required.
+Requirements are a C++17 compiler available as `g++`, Make, a POSIX shell and
+`diff`. From the extracted submission directory, run the following commands.
 
 ```sh
 make
 ./run_tests.sh
-python3 tools/check_repository.py
-python3 -m unittest discover -s tests/tooling -v
 ```
 
 The exact compiler flags are `-std=c++17 -Wall -Wextra -pedantic -Werror`.
 `make` produces the ignored local executable `acaderp`; intermediates and the
-framework contract test executable stay in ignored `build/`.
-`make clean` removes those named build products. A GitHub Actions workflow is
-prepared for a clean Linux run after pushing; local success does not establish
-that the remote workflow has run.
+unit test executables stay in `build/`. `make clean` removes the build products.
 
 `./run_tests.sh` verifies the headers and typed error contracts and executes all
 active stdout fixtures. It reports smoke checks separately from the assignment
-fixture count. The suite includes ten assignment fixtures, including the
+fixture count. The suite includes 17 assignment fixtures, including the
 unchanged official sample in `tests/T01.in` and `tests/T01.out`.
 
-## Repository structure
+## Submission contents
 
 ```text
-src/                    Required class declarations and executable scaffold
+src/                    C++ headers and implementations
 tests/unit/             Shared C++ contract checks
 tests/smoke/            Empty/comment/LF/CRLF framework fixtures
-tests/tooling/          Source guard regression tests
-tests/T01.in/.out       Official sample
-docs/design.md          Architecture and actual interface contracts
-docs/decisions.md       Assumptions and unresolved questions
-docs/team-workflow.md   Owners, branches, gates and review procedure
-docs/status.md          Shared handoff and current gate status
-tools/                 Source-only guard and optional local hook installer
-.github/workflows/     Linux build/test checks; no binary uploads
+tests/Tnn.in/.out       Assignment fixtures, including the official sample T01
+Makefile                Build targets
+run_tests.sh            Test runner
+README.md               Build instructions, design, assumptions and performance
 ```
 
 ## Design summary
@@ -65,33 +52,19 @@ checks; AcademicAudit owns shared GPA/credit calculations and academic queries.
 Neither service prints. The command layer formats results.
 
 CourseMaterial has an owning polymorphic `clone()` contract. GPA inputs,
-thresholds and rounded outputs use integers. Mutating commands must provide the
-strong exception guarantee when implemented. See `docs/design.md` for signatures,
-lifetimes, implementation boundaries and error handling.
-
-## Team workflow
-
-Alok first completes `setup/project-framework`. Arjun reviews it before merging.
-After G0, Arjun starts `feat/domain-model` and Alok starts
-`feat/command-processing` from the same merged baseline. Follow
-`docs/team-workflow.md` for later phases and mandatory team review.
-
-GitHub Free does not enforce branch protection for this private repository.
-Approval before merging is currently a team rule, even if the UI permits bypass.
-Both Codex and Claude must read the same repository design/workflow documents;
-their separate chat histories are not shared project requirements.
+thresholds and rounded outputs use integers. Mutating commands validate their
+inputs before committing changes. The command loop reports typed errors and
+continues processing the next line.
 
 ## Assumptions
 
-1. Shell files retain a shebang on line 1 and `# group-11` on line 2. Confirm this
-   interpretation of the initial-comment rule with course staff before release.
+1. The test runner starts with its interpreter line, followed by `# group-11`.
 2. Blank/comment detection currently ignores leading spaces/tabs and CR line
    endings. Leading whitespace before `#` is treated as an ignored comment.
 3. `Grade::isFinal()` describes a symbol (`I` is temporary); thesis finality comes
    from ThesisRecord state, not a progress symbol's `isFinal()` value.
-4. A terminated thesis is represented as a closed failed attempt without an
-   invented E/F letter; it gives no credits or GPA. Confirm remaining multi-attempt
-   thesis interpretations before implementing them.
+4. A terminated thesis is a closed failed attempt with no letter grade, earned
+   credits, or GPA contribution.
 5. Term accepts any four-digit year, including 0000, since the supplied syntax
    specifies YYYY without a minimum year. Sessions must be 1, 2 or 3.
 6. Before the first successful COURSE, repeated PROGRAM commands update only the
@@ -118,6 +91,14 @@ their separate chat histories are not shared project requirements.
     ordinary retake and is not an improvement.
 14. An explicit prerequisite minimum still requires a passing grade. An
     omitted minimum is D for regular and thesis prerequisites and S for SU.
+15. The counting attempt is the latest finalized attempt by academic term.
+    Registration order breaks ties. A pending or incomplete attempt leaves the
+    previous result in force.
+16. PROGRAM accepts a subset of its options. Each key can appear once per
+    command. COURSE accepts one PRE list and one ANTI list in either order.
+17. A repeated I receives E_GRADE_FINAL. For an open thesis, a second progress
+    grade for an already graded term receives E_GRADE_FINAL. An earlier term
+    with no recorded grade receives E_THESIS_TRANSITION.
 
 ## Transcript format
 
@@ -132,49 +113,31 @@ A converted thesis shows its final letter. For example:
 TRANSCRIPT R1 2025-1 CS101 A | 2025-2 CS499 IN_PROGRESS
 ```
 
-The decision log is `docs/decisions.md`. Mirror all final resolved assumptions
-here so the submission README is self-contained. Explicit specification rules and
-instructor clarifications override team assumptions.
-
 ## Performance
 
-Planned: hash-based student/course lookup, per-student owned attempt history,
-linear counting-attempt/history scans initially, and shared read-only audit
-calculations. Hash lookups are expected O(1), not a worst-case guarantee.
-Document actual costs and measurements after implementing the algorithms.
+Student and course lookups use hash tables with expected O(1) lookup time.
+With A attempts for one student, finding a counting attempt takes O(A).
+If F distinct courses have finalized attempts, GPA and earned-credit audits
+take O(A × (F + 1)) because they scan the history for each course. Graduation
+also scans the catalogue and checks counting attempts for core and mandatory SU
+courses. Transcript sorting takes O(A log A) with sufficient auxiliary memory.
+Storage grows with the catalogue, student records, and recorded attempts.
 
-Before release, discuss workloads exceeding 3,000 students within an hour.
-Record command mix, registrations per student, catalogue size, compiler, hardware,
-elapsed time and limitations. A population of 3,000 alone is not a throughput
-measurement. Do not claim benchmark results that have not been measured; introduce
-caching only with correct invalidation and demonstrated need.
+On an Apple M4 Pro with 24 GB RAM running macOS arm64, a synthetic run processed
+3,200 students and 108,815 commands against a catalogue of 14 courses. Each
+student registered for 12 regular courses, one SU course, and one thesis,
+received grades, and ran ELIGIBLE, GPA, AVG, and GRAD. Three runs using Apple
+Clang 17 with the Makefile flags took 0.5910, 0.5890, and 0.5849 seconds,
+including process startup and captured I/O. All 12,800 query responses matched
+the expected results in each run.
+
+The 0.5890-second median is well within one hour for this workload. Longer
+attempt histories and a larger catalogue increase audit costs. This measurement
+covers a single process with generated input held in memory.
 
 ## Submission and source safety
 
-Final deliverables: `src/`, Makefile, at least ten `tests/Tnn.in`/`.out` pairs,
-`run_tests.sh` and a self-contained README. Other required source/text data must
-be explicitly reviewed. Final archive: **group-11.zip**.
-
-No compiled binaries or generated executables may be committed or uploaded,
-including on feature branches, in releases or as CI artifacts. The required shell
-runner is source code; keep its executable permission. Do not ignore `*.out`:
-expected-output fixtures are required text files.
-
-Before each commit/push:
-
-```sh
-git status --short
-git diff --cached --name-status
-git diff --cached
-python3 tools/check_repository.py --staged
-```
-
-Optionally install the local pre-commit guard with `./tools/install_hooks.sh`.
-Each member installs it in their own clone. It does not overwrite a different
-existing hook. Hooks are a safeguard, not a substitute for inspecting the diff;
-CI runs after upload and cannot prevent the first prohibited push.
-
-The plan targets feature freeze on 14 November and verified upload by 8:00 pm
-IST on 16 November 2026. The supplied instructions say to start uploading before
-8:59 pm; confirm portal timezone and leave a recovery buffer. Bonuses are
-conditional on required correctness and hardening; no bonus is implemented yet.
+The submission archive is **group-11.zip** and contains the source and tests
+listed above. Expected `.out` files are text fixtures. The test runner retains
+its executable permission. Compile `acaderp` after extraction and keep build
+outputs out of the archive and GitHub.
